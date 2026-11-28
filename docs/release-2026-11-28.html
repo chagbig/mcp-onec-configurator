@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>mcp-onec-configurator — отчёт и план (28.11.2026)</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; color: #1a1a2e; line-height: 1.45; }
+  h1 { font-size: 17pt; color: #0f3460; border-bottom: 3px solid #e94560; padding-bottom: 6px; margin: 0 0 4px 0; }
+  h2 { font-size: 13.5pt; color: #0f3460; margin: 22px 0 6px 0; border-left: 4px solid #e94560; padding-left: 8px; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; color: #16213e; margin: 14px 0 4px 0; page-break-after: avoid; }
+  p, li { margin: 4px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; page-break-inside: avoid; }
+  th { background: #0f3460; color: #fff; padding: 5px 8px; text-align: left; font-size: 9.5pt; }
+  td { border: 1px solid #cdd5e0; padding: 4px 8px; font-size: 9.5pt; vertical-align: top; }
+  tr:nth-child(even) td { background: #f4f6fa; }
+  .ok { color: #1b7a3d; font-weight: 600; }
+  .warn { color: #b06000; font-weight: 600; }
+  .bad { color: #c1121f; font-weight: 600; }
+  .meta { color: #5c677d; font-size: 9pt; margin-bottom: 14px; }
+  code { background: #eef1f6; padding: 1px 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 9pt; }
+  .box { background: #f4f6fa; border-left: 4px solid #0f3460; padding: 8px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .src { color: #5c677d; font-size: 8.5pt; }
+  .tag { display: inline-block; background: #e94560; color: #fff; border-radius: 3px; padding: 1px 6px; font-size: 8.5pt; margin-right: 4px; }
+  .pagebreak { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<h1>mcp-onec-configurator: аудит сообщества, возможности MCP-агентов, план применения при выпуске ПО 1С</h1>
+<p class="meta">Дата: 28.11.2026 · Продукт: v1.20.0 (77 инструментов: 74 MCP + 3 CLI; 629/629 тестов) · Репозитории: GitLab chagbig/mcp-configurator (полная история), GitHub chagbig/mcp-onec-configurator (публичная витрина)</p>
+
+<h2>1. Проверка ишуузов</h2>
+<table>
+<tr><th>Трекер</th><th>Всего</th><th>Открытых</th><th>Примечание</th></tr>
+<tr><td>GitHub (mcp-onec-configurator)</td><td>0</td><td class="ok">0</td><td>ишуузов и PR не создавалось за всё время наблюдения</td></tr>
+<tr><td>GitLab (chagbig/mcp-configurator)</td><td>29</td><td class="ok">0 (по состоянию на 20.11)</td><td>все закрыты: #1–#20 волной v1.16, #21–#29 волной v1.18</td></tr>
+</table>
+<div class="box"><span class="warn">Ограничение свежей проверки GitLab.</span> На 28.11 веб-вход в GitLab
+по паролю из Git Credential Manager не проходит: POST /users/sign_in возвращает форму без редиректа,
+API /api/v4/user — 401. Пароль, вероятно, ротирован владельцем (рекомендация отозвать gho_-токен
+оставалась активной). Проверьте реквизиты в GCM для gitlab.chagbig.ru; после обновления пароля
+проверка ишуузов возобновится (канал: веб-сессия → cookies → api/v4).</div>
+
+<h2>2. Форки на GitHub</h2>
+<p>У репозитория <b>3 форка</b>. Ни один не вносит собственных коммитов — весь код идентичен
+или отстаёт от upstream. Ишуузов/PR из форков не поступало.</p>
+<table>
+<tr><th>Форк</th><th>Состояние main относительно upstream (f9fb8bf, v1.20.0)</th><th>Последний push</th><th>★</th></tr>
+<tr><td>Anry777/mcp-onec-configurator</td><td class="ok">identical (ahead 0 / behind 0) — синхронизирован с v1.20.0</td><td>20.11.2026</td><td>0</td></tr>
+<tr><td>SandersNeo/mcp-onec-configurator</td><td class="ok">identical (ahead 0 / behind 0) — синхронизирован с v1.20.0</td><td>20.11.2026</td><td>1</td></tr>
+<tr><td>s0loww/mcp-onec-configurator</td><td class="warn">отстаёт: main на снапшоте v1.17.0 (16.11) — без v1.18–v1.20</td><td>16.11.2026</td><td>0</td></tr>
+</table>
+<p><b>Выводы.</b> Интерес к продукту есть (3 форка за неделю, 1 звезда), собственных доработок
+в форках нет — обратной связи через PR не требуется. Два форка отслеживают свежие снапшоты,
+один застал только v1.17: владельцам форков ничего передавать не нужно (снапшоты доступны pull'ом),
+но можно предложить поставить release-подписки (Watch → Releases only). Отстающий форк при попытке
+merge встретит «не родственную» историю (снапшоты force-push) — это ожидаемо и задокументировано.</p>
+
+<h2>3. Возможные фичи для инструментов при подключении ИИ-агентов через MCP/CLI к IDE</h2>
+<p>Основание: состояние MCP-спецификации 2026-07-28 и практика ведущих IDE-агентов 2026
+(Copilot, Cursor, Claude Code, Codex — все читают AGENTS.md-правила; Cursor ведёт по
+multi-file editing и parallel agents, Copilot — по интеграции с GitHub-процессом).</p>
+
+<h3>3.1. Протокол MCP: что доступно клиентам в 2026</h3>
+<table>
+<tr><th>Механика</th><th>Статус (2026-07-28)</th><th>Применимость к mcp-configurator</th></tr>
+<tr><td><b>Elicitation</b> (сервер запрашивает ввод у пользователя)</td><td class="ok">активна (+ Multi Round-Trip Requests)</td><td>Подтверждения деструктивных операций из агента: md_delete, config_save, update_db_cfg, ext_create — вопрос «создать/удалить?» выводится пользователю прямо из IDE</td></tr>
+<tr><td><b>Sampling</b> (сервер просит LLM клиента)</td><td class="warn">deprecated (работает в окне)</td><td>Не использовать: сервер должен оставаться детерминированным исполнителем</td></tr>
+<tr><td><b>Resources</b> (данные для контекста)</td><td class="ok">активна</td><td>Отдавать агенту как resources: context_map, cf_arbiter report, player coverage, right_audit — так IDE-клиенты подгружают их без вызова инструментов</td></tr>
+<tr><td><b>Prompts</b> (шаблоны диалогов)</td><td class="ok">активна</td><td>Готовые сценарии: «Собрать расширение из пары cf», «Прогнать приёмку релиза», «Аудит прав» — одна команда вместо серии вызовов</td></tr>
+<tr><td><b>Roots</b> / Logging</td><td class="warn">deprecated</td><td>Roots заменить явным параметром session/container (уже сделано); логирование — md_journal остаётся, но не полагаться на MCP-logging</td></tr>
+</table>
+
+<h3>3.2. Чего ждут от агентов в IDE (паттерны Cursor/Copilot) и чем закрыть</h3>
+<table>
+<tr><th>Паттерн</th><th>Фича для mcp-configurator</th><th>Приоритет</th></tr>
+<tr><td>Rules-файлы (AGENTS.md) — правила проекта читаются агентом</td><td>Релизовать <code>AGENTS.md</code> в репо: «какая база тестовая, какие инструменты за что отвечают, порядок релиза» — агент начинает работу с правильными ожиданиями</td><td><span class="tag">высокий</span>дёшево</td></tr>
+<tr><td>Checkpoints / undo — откат опыта агента</td><td>Уже есть: cfg_archive_cf перед правками, md_delete двухфазно, read_only-пресет; добавить «снимок перед серией» одним вызовом <code>checkpoint(session)</code> (cf-архив + журнал)</td><td><span class="tag">средний</span></td></tr>
+<tr><td>Parallel agents — несколько агентов одновременно</td><td>Защита конкурентности: lock-файлы уже у build_ext/renovate; распространить гвард «один work — одна сборка» на форму/расширения; справочник «кто на каком стенде» через list_sessions (уже есть pidReused)</td><td><span class="tag">средний</span></td></tr>
+<tr><td>Интеграция «логи продакшена в редакторе» (Cursor+Datadog)</td><td>Аналог: eventlog/md_journal как MCP-ресурсы + инструмент «последние ошибки ИБ» — агент видит телеметрию рядом с кодом</td><td><span class="tag">средний</span></td></tr>
+<tr><td>Ввод текста/диалогов — у агентов свой контур</td><td>Уже закрыто: field_set (ValuePattern) + mouse_click + menu_invoke + type_text</td><td><span class="tag">готово</span></td></tr>
+<tr><td>Планирование длинных задач</td><td>renovate_ext/ext_build_from_cf уже отдают статус; добавить MCP-прогресс-нотификации для action=start/status</td><td><span class="tag">низкий</span></td></tr>
+<tr><td>Контекст кодовой базы (Cursor-стайл)</td><td>context_map уже даёт карту; эволюция — индексация BSL-комментариев и ранжирование по близости к правке (idea #121 развитие)</td><td><span class="tag">средний</span></td></tr>
+<tr><td>Безопасность агентного доступа (Wiz-паттерн)</td><td>right_audit уже аудирует ИБ; добавить аудит самого MCP: log всех вызовов инструментов per agent (md_journal уже помечает agent) + отчёт «что агент делал за день»</td><td><span class="tag">средний</span></td></tr>
+</table>
+
+<h3>3.3. CLI-контур (когда MCP недоступен)</h3>
+<p>Все тяжёлые операции уже дублируются CLI (renovate_ext, cf_diff, build_ext, cf_arbiter,
+uia_value_probe, user_watch, player) — это позволяет включать инструмент в CI (GitLab runner)
+и в скрипты сборки без LLM. Развитие: единый <code>mcp-cli dispatch &lt;tool&gt; --json</code> —
+одна точка входа со структурным выводом для любых не-агентных потребителей.</p>
+
+<h2>4. План использования инструмента при выпуске ПО для 1С</h2>
+
+<h3>4.1. Контур и роли</h3>
+<table>
+<tr><th>Контур</th><th>База/стенд</th><th>Кто выполняет</th></tr>
+<tr><td>DEV — рабочая станция разработчика</td><td>файловая ИБ разработчика + конфигуратор с мостом</td><td>агент в IDE (ZCode/Copilot+MCP)</td></tr>
+<tr><td>TEST — приёмка</td><td>файловая ИБ (empty-подобная), подключается через infobase/mockup_init</td><td>CI (CLI) или агент</td></tr>
+<tr><td>PROD — база линии</td><td>рабочая база клиента; доставка cfe через mcp_to_line</td><td>человек + агент с гварда-ми own_bases</td></tr>
+</table>
+
+<h3>4.2. Пайплайн выпуска (по этапам, с инструментами)</h3>
+<table>
+<tr><th>Этап</th><th>Что происходит</th><th>Инструменты</th><th>Верди кт/артефакт</th></tr>
+<tr><td>0. ТЗ</td><td>сверка требований с метаданными до начала работ</td><td>spec_check</td><td>exists/similar/impact/queries per claim</td></tr>
+<tr><td>1. Ориентация в конфигурации</td><td>карта объектов для контекста агента</td><td>context_map</td><td>виды/объекты/модули одним вызовом</td></tr>
+<tr><td>2. Разработка</td><td>правки метаданных/модулей/форм живьём</td><td>md_add_child, module_set/patch, form_set_xml, field_set</td><td>изменённые объекты (журнал md_journal: agent)</td></tr>
+<tr><td>3. Точки контроля во время правок</td><td>синтаксис, валидация запросов, ref-гигиена</td><td>syntax_check, query_validate, search_live, module_structure</td><td>отказы до сохранения</td></tr>
+<tr><td>4. Снимок состояния</td><td>cf-архив до приёмки (точка отката)</td><td>cfg_archive_cf, checkpoint-серия</td><td>backups/mcp-*.cf</td></tr>
+<tr><td>5. Приёмка сборки</td><td>арбитраж diff, прогон тестов, аудит прав</td><td>cf_arbiter, yaxunit_run, right_audit</td><td>report.json/md; матрица ok/denied</td></tr>
+<tr><td>6. Конвейер вендор→расширение</td><td>новый релиз вендора → адаптированное расширение</td><td>renovate_ext (cf_recdiff → cf_diff → build_ext → cf_arbiter → git_publish+MR)</td><td>cfe + MR в GitLab линии</td></tr>
+<tr><td>7. Доставка</td><td>загрузка cfe в базу линии с постусловием</td><td>mcp_to_line --cfe, ext_dump_cfe</td><td>хеши совпали; загружено</td></tr>
+<tr><td>8. Применение в PROD</td><td>обновление конфигурации БД с контролем диалогов</td><td>update_db_cfg (own_bases, allowed_dialogs)</td><td>применено; md_journal: кто/что</td></tr>
+<tr><td>9. Смоук после релиза</td><td>enterprise-клиент открылся; журнал регистрации чистый</td><td>enterprise_smoke, eventlog, journal_dashboard</td><td>скриншот/лог; таймлайн</td></tr>
+<tr><td>10. Отчёт о релизе</td><td>что агент сделал, что человек; сводка для команды</td><td>md_journal + journal_dashboard + player coverage</td><td>HTML-дашборд; пробелы покрытия → новые инструменты</td></tr>
+</table>
+
+<h3>4.3. Гарантии и гварды (вшито в инструменты)</h3>
+<ul>
+<li>запись метаданных — только базам из own_bases; read_only-пресет для анализа;</li>
+<li>деструктивное — двухфазное (confirm), модалки — modal-guard + Esc-канал;</li>
+<li>складывание версии — version-sync тест; идемпотентность сборок (cfe байт-в-байт);</li>
+<li>живость — list_sessions по образу процесса; таймауты per-op; COM — STA+timeout;</li>
+<li>аудит — md_journal разделяет agent/human; пароли никогда не попадают в логи/отчёты.</li>
+</ul>
+
+<h3>4.4. Ориентировочный сценарий релиза «один день»</h3>
+<div class="box">
+1) <code>context_map</code> → агент ориентируется (2 мин) →
+2) правки по ТЗ живьём (окна работы) →
+3) <code>syntax_check</code> + <code>query_validate</code> после каждого блока →
+4) <code>cfg_archive_cf</code> → <code>renovate_ext</code>/<code>build_ext</code> (фон, action=status) →
+5) <code>cf_arbiter</code> + <code>yaxunit_run</code> + <code>right_audit</code> на TEST →
+6) <code>mcp_to_line --cfe</code> → <code>update_db_cfg</code> (PROD, confirm) →
+7) <code>enterprise_smoke</code> → <code>journal_dashboard</code> → отчёт команды.
+</div>
+
+<h3>4.5. Чек-лист готовности к запуску пайплайна</h3>
+<table>
+<tr><th>Пункт</th><th>Статус</th></tr>
+<tr><td>Сервер v1.20+ установлен, мост загружен, ping отвечает</td><td class="ok">ok (станция владельца)</td></tr>
+<tr><td>own_bases заполнены тестовой/линейной базами</td><td class="warn">проверить список</td></tr>
+<tr><td>GitLab runner для CI-этапа (CLI-приёмка без LLM)</td><td class="bad">не настроен — pipelines pending с v1.16</td></tr>
+<tr><td>Стенд YAXUnit (сборка + база) для этапа 5</td><td class="bad">ожидает решения 1.3в</td></tr>
+<tr><td>Пара cf для живого прогона renovate_ext</td><td class="warn">ожидает от владельца</td></tr>
+<tr><td>Пароль GitLab в GCM (свежая проверка ишуузов)</td><td class="bad">не проходит — ротировать/обновить</td></tr>
+<tr><td>Прогон player для карты пробелов покрытия</td><td class="warn">инструкция ПРОГОН-PLAYER-v1.18.docx на шаре, ждёт записи</td></tr>
+</table>
+
+<h2>5. Приоритеты следующих релизов</h2>
+<ul>
+<li><b>v1.21 (быстро)</b>: AGENTS.md в репо; checkpoint(session) — cf-архив+журнал одним вызовом; MCP-прогресс для action=start/status; right_audit v2 — автосоздание пользователей ИБ по ролям (COM ПользователиИнформационнойБазы).</li>
+<li><b>v1.22</b>: resources/prompts в MCP-сервере (context_map и отчёты как resources; сценарии «собрать расширение» как prompts); mcp-cli dispatch.</li>
+<li><b>по мере данных</b>: инструменты из отчёта пробелов покрытия (player-прогон), runner+YAXUnit-линия в CI.</li>
+</ul>
+
+<h2>6. Источники</h2>
+<p class="src">
+MCP спецификация 2026-07-28 — <a href="https://modelcontextprotocol.io/specification/2026-07-28">modelcontextprotocol.io/specification/2026-07-28</a> ·
+Release-блог — <a href="https://blog.modelcontextprotocol.io/posts/2026-07-28">blog.modelcontextprotocol.io/posts/2026-07-28</a> ·
+Enterprise guide — <a href="https://www.bdemerson.com/article/model-context-protocol">bdemerson.com/article/model-context-protocol</a> ·
+GitHub Copilot MCP — <a href="https://docs.github.com/en/copilot/concepts/customizations/mcp">docs.github.com/en/copilot/concepts/customizations/mcp</a> ·
+Cursor: MCP for coding agents — <a href="https://cursor.com/guides/coding-agent-mcp">cursor.com/guides/coding-agent-mcp</a> ·
+Cursor vs Copilot — <a href="https://zapier.com/blog/cursor-vs-copilot">zapier.com/blog/cursor-vs-copilot</a>,
+<a href="https://www.wiz.io/academy/ai-security/cursor-vs-github">wiz.io/academy/ai-security/cursor-vs-github</a>,
+<a href="https://www.braintrust.dev/articles/best-ai-coding-tools-2026">braintrust.dev/articles/best-ai-coding-tools-2026</a> ·
+Данные продукта: GitHub API (issues/forks/compare, 28.11.2026), GitLab API (20.11.2026 — последняя успешная проверка).
+</p>
+
+</body>
+</html>
